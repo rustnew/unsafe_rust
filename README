@@ -1,0 +1,141 @@
+# 3D Terminal Renderer
+
+A simple 3D rendering engine implemented in Rust that displays rotating 3D objects in the terminal using ASCII characters. This project demonstrates basic 3D graphics concepts including 3D transformations, perspective projection, and depth buffering.
+
+## Features
+
+- **3D Point Rendering**: Displays 3D vertices as points in terminal space
+- **Wireframe Rendering**: Draws edges between vertices to form shapes
+- **Rotation Animations**: Automatic rotation around multiple axes
+- **Perspective Projection**: Realistic 3D-to-2D projection with distance scaling
+- **Z-Buffering**: Basic depth sorting for proper object rendering
+- **Real-time Display**: Live animation in the terminal
+
+## Technical Concepts
+
+### 3D Mathematics
+- **3D Vectors**: `Vec3` struct for representing 3D points and directions
+- **Rotation Matrices**: Implemented rotation around X, Y, and Z axes using trigonometric functions
+- **Perspective Projection**: 3D-to-2D conversion with distance parameter
+
+### Graphics Algorithms
+- **Bresenham's Line Algorithm**: Efficient line drawing between 3D points
+- **Depth Buffering**: Simple Z-buffer implementation for depth sorting
+- **Vertex Transformation**: World-space to screen-space coordinate conversion
+
+### Rust Features
+- **Zero-cost Abstractions**: Efficient memory management with Vec structs
+- **Ownership System**: Safe memory management without garbage collection
+- **Real-time Performance**: Optimized for smooth animation in terminal
+
+## Project Structure
+
+```
+src/
+├── main.rs                 # Entry point and animation loop
+├── vec3.rs                 # 3D vector implementation
+├── cube.rs                 # Cube geometry definition
+├── face.rs                 # Face/polygon structure
+└── renderer.rs            # Rendering engine implementation
+```
+
+## Key Components
+
+### Vec3
+3D vector implementation with rotation methods:
+- `rotate_x()`, `rotate_y()`, `rotate_z()` - Axis rotation methods
+- Vector arithmetic operations
+
+### Cube
+Geometric definition of a cube with:
+- 8 vertices in 3D space
+- 6 faces (quadrilaterals)
+- Rotation methods for animation
+
+### Renderer
+Rendering engine with:
+- Projection from 3D to 2D screen coordinates
+- Depth buffering for proper occlusion
+- ASCII character-based display buffer
+- Line drawing algorithms
+
+## How It Works
+
+1. **Initialization**: Create a cube mesh and rendering buffer
+2. **Animation Loop**:
+   - Clear frame buffer and depth buffer
+   - Apply rotation transformations to cube vertices
+   - Project 3D points to 2D screen coordinates
+   - Draw edges between vertices using Bresenham's algorithm
+   - Render points at vertex positions
+3. **Display**: Convert buffer to ASCII output in terminal
+
+## Controls
+
+The basic version features automatic rotation. The advanced version includes:
+- **Arrow Keys**: Rotate around X and Y axes
+- **A/Z Keys**: Rotate around Z axis
+- **Q Key**: Quit application
+
+## Building and Running
+
+```bash
+# Create new Rust project
+cargo new 3d-terminal-renderer
+cd 3d-terminal-renderer
+
+# Copy code to src/main.rs
+cargo run
+```
+
+## Requirements
+
+- Rust 1.60+ toolchain
+- Terminal with ANSI escape code support
+- Unix-like system for terminal control (Windows requires additional setup)
+
+## Technical Details
+
+### Projection Formula
+```rust
+fn project(&self, point: Vec3, distance: f32) -> Option<(usize, usize, f32)> {
+    let z = point.z + distance;
+    if z <= 0.0 { return None; }
+    
+    let factor = distance / z;
+    let x = (point.x * factor) + (self.width as f32 / 2.0);
+    let y = (point.y * factor) + (self.height as f32 / 2.0);
+    
+    // Boundary checking...
+}
+```
+
+### Rotation Matrices
+Implemented using trigonometric functions for each axis rotation, providing efficient 3D transformations without matrix multiplication overhead.
+
+## Learning Outcomes
+
+This project demonstrates:
+- 3D graphics fundamentals
+- Rust's performance characteristics
+- Memory management without garbage collection
+- Terminal-based graphics programming
+- Mathematical transformations in computer graphics
+
+## Extensions
+
+Possible enhancements:
+- Add support for OBJ file loading
+- Implement shading and lighting models
+- Add texture mapping support
+- Create interactive camera controls
+- Support multiple 3D objects
+- Add anti-aliasing for smoother lines
+
+## Performance
+
+The renderer achieves smooth animation through:
+- Efficient algorithms (Bresenham for lines)
+- Pre-allocated buffers
+- Minimal memory allocation in render loop
+- Rust's zero-cost abstractions
